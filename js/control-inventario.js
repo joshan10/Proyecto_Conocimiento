@@ -184,8 +184,11 @@ function calcularValorParte(parte) {
 
     // TODO: Declarar una variable que almacene el resultado de la operación
     //       entre la cantidad en existencia y el costo por unidad individual.
-
+    let cantidad = parte.cantidad;
+    let precioUnitario = parte.precio_unitario;
+    let totalValor = cantidad * precioUnitario;
     // TODO: Retornar esa variable.
+    return totalValor;
 
 }
 
@@ -203,13 +206,15 @@ function calcularValorParte(parte) {
 function calcularTotalInventario(listado) {
 
     // TODO: Declarar una variable acumuladora con valor inicial.
-
+    let totalInventario = 0;
     // TODO: Recorrer cada elemento del arreglo.
     //       Por cada elemento, sumar su valor individual al acumulador.
     //       Apóyate en la función calcularValorParte que ya existe.
-
+    for(let producto of listado){
+        totalInventario += calcularValorParte(producto);
+    };
     // TODO: Retornar el acumulador con el total calculado.
-
+    return totalInventario;
 }
 
 
@@ -226,12 +231,21 @@ function calcularTotalInventario(listado) {
 function registrarEntrada(idParte, cantidad) {
 
     // La búsqueda de la parte en el arreglo ya está resuelta.
-    var parte = partes.find(function(p) { return p.id === idParte; });
+    let parte = partes.find(function(p) { return p.id === idParte; });
 
     if (!parte) {
         return false;
-    }
+    };
+    
+    let nuevoStock = parte.cantidad + cantidad;
 
+    if (nuevoStock > parte.capacidad_maxima){
+        return false
+    };
+
+    parte.cantidad = nuevoStock
+
+    return true
     // TODO: Asignar a la propiedad cantidad de la parte encontrada
     //       el resultado de combinar el stock actual con la cantidad recibida.
     //       La nueva cantidad no debe superar capacidad_maxima.
@@ -254,12 +268,21 @@ function registrarEntrada(idParte, cantidad) {
 function registrarSalida(idParte, cantidad) {
 
     // La búsqueda de la parte en el arreglo ya está resuelta.
-    var parte = partes.find(function(p) { return p.id === idParte; });
+    let parte = partes.find(function(p) { return p.id === idParte; });
 
     if (!parte) {
         return false;
     }
 
+    if (parte.cantidad < cantidad) {
+        return false;
+    }
+
+    let retiroStock = parte.cantidad - cantidad;
+
+    parte.cantidad = retiroStock;
+
+    return true;
     // TODO: Evaluar si la cantidad disponible permite realizar el retiro.
     //       Si no hay suficiente stock, retornar false sin modificar nada.
 
@@ -285,9 +308,9 @@ function calcularPorcentajeOcupacion(parte) {
 
     // TODO: Calcular qué proporción de la capacidad total representa
     //       la cantidad actual, expresada en porcentaje (0 a 100).
-
+    let porcentaje = (parte.cantidad / parte.capacidad_maxima) * 100;
     // TODO: Retornar ese porcentaje como número.
-
+    return porcentaje;
 }
 
 
@@ -305,7 +328,7 @@ function verificarStockMinimo(parte) {
 
     // TODO: Comparar la cantidad actual con el umbral de alerta.
     //       Retornar el resultado de esa comparación directamente.
-
+    return parte.cantidad <= parte.cantidad_minima
 }
 
 
